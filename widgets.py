@@ -321,6 +321,36 @@ def finish_dialog(top, body, root, pos=None):
     top.focus_force()
 
 
+def ask_text(parent, title, prompt):
+    """글자를 한 줄 입력받는 큰 창. 확인하면 입력한 글자, 취소하면 None."""
+    top, body = open_dialog(parent, title, 28, 22)
+    result = []
+    tk.Label(body, text=prompt, bg=T["bg"], fg=T["text"], font=(FONT, 11), anchor="w").pack(fill="x")
+    entry = tk.Entry(body, width=34, font=(FONT, 14), bg=T["card"], fg=T["text"], insertbackground=T["text"],
+                     relief="flat", highlightthickness=1, highlightbackground=T["line"],
+                     highlightcolor=T["accent"])
+    entry.pack(fill="x", pady=(px(10), 0), ipady=px(6))
+
+    def ok(e=None):
+        result.append(entry.get())
+        top.destroy()
+
+    row = tk.Frame(body, bg=T["bg"])
+    row.pack(pady=(px(18), 0))
+    Btn(row, tr("btn_ok"), ok, None, "primary", 110, 38).pack(side="left", padx=px(4))
+    Btn(row, tr("btn_cancel"), top.destroy, None, "secondary", 110, 38).pack(side="left", padx=px(4))
+    top.bind("<Return>", ok)
+    top.bind("<Escape>", lambda e: top.destroy())
+    top.update_idletasks()
+    x = parent.winfo_rootx() + (parent.winfo_width() - top.winfo_width()) // 2
+    y = parent.winfo_rooty() + (parent.winfo_height() - top.winfo_height()) // 2
+    top.geometry(f"+{max(0, x)}+{max(0, y)}")
+    top.grab_set()
+    entry.focus_force()
+    parent.wait_window(top)
+    return result[0] if result else None
+
+
 def alive(win):
     """창이 있고 아직 닫히지 않았는지."""
     return win is not None and win.winfo_exists()

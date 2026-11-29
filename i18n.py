@@ -37,6 +37,8 @@ STRINGS = {
     "btn_save": {"ko": "저장", "en": "Save"},
     "btn_undo": {"ko": "취소", "en": "Undo"},
     "btn_close": {"ko": "닫기", "en": "Close"},
+    "btn_ok": {"ko": "확인", "en": "OK"},
+    "btn_cancel": {"ko": "취소", "en": "Cancel"},
     "copied": {"ko": "클립보드에 복사했어요", "en": "Copied to clipboard"},
     "saved": {"ko": "저장했어요: {name}", "en": "Saved: {name}"},
     "err_copy_title": {"ko": "복사 실패", "en": "Copy failed"},

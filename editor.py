@@ -1,12 +1,12 @@
 """편집기 창: 펜, 형광펜, 선, 화살표, 사각형, 원, 텍스트, 모자이크, 자르기, 실행 취소, 복사, 저장."""
 import tkinter as tk
-from tkinter import colorchooser, simpledialog
+from tkinter import colorchooser
 
 from PIL import Image, ImageTk
 
 from drawing import apply_shape, apply_text, crop_image
 from i18n import tr
-from widgets import FONT, T, Btn, ask_save_path, bind_ctrl_keys, copy_or_warn, px, save_or_warn
+from widgets import FONT, T, Btn, ask_save_path, ask_text, bind_ctrl_keys, copy_or_warn, px, save_or_warn
 from winapi import IS_WIN
 
 # (도구 키, 문자열 키)
@@ -178,7 +178,7 @@ class Editor:
         self.pts = [self.to_img(e)]
         self.cpts = [(e.x, e.y)]
         if self.tool == "text":
-            text = simpledialog.askstring(tr("text_dialog_title"), tr("text_dialog_prompt"), parent=self.win)
+            text = ask_text(self.win, tr("text_dialog_title"), tr("text_dialog_prompt"))
             if text:
                 self.commit(apply_text(self.img, self.pts[0], text, self.color, self.width.get()))
             self.pts = []
