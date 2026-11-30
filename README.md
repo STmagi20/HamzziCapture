@@ -4,8 +4,8 @@
 
 Windows용 화면 캡처 프로그램입니다. 한국어와 영어를 지원합니다.
 
-<img width="801" height="510" alt="Hamzzicapture02" src="https://github.com/user-attachments/assets/4f5f4790-2f38-4080-9294-d4d4fa96a334" />
 
+<img width="802" height="510" alt="image" src="https://github.com/user-attachments/assets/102c4813-4d2b-4329-90c7-b5d4bc0f6e69" />
 
 
 ## 실행
