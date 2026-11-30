@@ -53,6 +53,10 @@ Double-click `build.bat` → `dist\HamzziCapture.exe` (with the hamster icon).
 - If you find a vulnerability or other problem, please open an issue in the GitHub repository.
 
 ## Changelog
+**v1.3.2**
+- New icon images for the capture tiles (Region, Current Monitor, Active Window, All Monitors) and the Settings (⚙) / Info (ⓘ) buttons
+- Larger text input dialog in the editor (bigger text, OK/Cancel buttons, Enter to confirm / Esc to cancel)
+
 **v1.3.1**
 - Fixed phone photos pasted with Ctrl+V appearing sideways (the photo's rotation info is now applied)
 - Fixed transparent areas turning black when copying or saving as JPG (they are now filled with white)
