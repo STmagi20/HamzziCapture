@@ -45,6 +45,19 @@ def hamster(which, size):
     return _HAM[key]
 
 
+_UI_ICONS = {}
+
+
+def ui_icon(name, height):
+    """내장 UI 아이콘(assets.ICONS_B64)을 높이 height px(DPI 반영)로 변환. 가로는 비율대로."""
+    key = (name, height, UI["s"])
+    if key not in _UI_ICONS:
+        im = assets.load_icon(name)
+        h = px(height)
+        _UI_ICONS[key] = ImageTk.PhotoImage(im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS))
+    return _UI_ICONS[key]
+
+
 _ICONS = {}
 
 
@@ -74,29 +87,7 @@ def icon(name, color, size=18):
     def dot(x1, y1, x2, y2):
         d.ellipse((x1 * u, y1 * u, x2 * u, y2 * u), fill=col)
 
-    if name == "region":
-        line((3, 8), (3, 3), (8, 3))
-        line((14, 3), (19, 3), (19, 8))
-        line((3, 14), (3, 19), (8, 19))
-        line((14, 19), (19, 19), (19, 14))
-        dot(9.6, 9.6, 12.4, 12.4)
-    elif name == "monitor":
-        rrect(3, 4, 19, 15, 2)
-        line((11, 15), (11, 18))
-        line((7, 18), (15, 18))
-    elif name == "monitors":
-        rrect(1.5, 5, 10.5, 14, 1.6)
-        rrect(11.5, 5, 20.5, 14, 1.6)
-        line((6, 14), (6, 17.5))
-        line((16, 14), (16, 17.5))
-        line((3.5, 17.5), (8.5, 17.5))
-        line((13.5, 17.5), (18.5, 17.5))
-    elif name == "window":
-        rrect(3, 4, 19, 18, 2.2)
-        line((3, 8.5), (19, 8.5))
-        dot(5, 5.6, 6.6, 7.2)
-        dot(7.6, 5.6, 9.2, 7.2)
-    elif name == "edit":
+    if name == "edit":
         line((4, 18), (5, 14), (15, 4), (18, 7), (8, 17), (4, 18))
         line((13, 6), (16, 9))
     elif name == "copy":
@@ -110,12 +101,6 @@ def icon(name, color, size=18):
         d.arc((6 * u, 6.5 * u, 19 * u, 19.5 * u), start=-90, end=90, fill=col, width=w)
         line((12.5, 6.5), (6, 6.5))
         line((9, 3.5), (6, 6.5), (9, 9.5))
-    elif name == "gear":
-        d.ellipse((5.5 * u, 5.5 * u, 16.5 * u, 16.5 * u), outline=col, width=w)
-        d.ellipse((8.6 * u, 8.6 * u, 13.4 * u, 13.4 * u), outline=col, width=w)
-        for k in range(8):
-            a = math.radians(k * 45)
-            line((11 + 5.5 * math.cos(a), 11 + 5.5 * math.sin(a)), (11 + 8.6 * math.cos(a), 11 + 8.6 * math.sin(a)))
     elif name == "image":
         rrect(3, 4, 19, 18, 2.5)
         d.ellipse((6.4 * u, 7.4 * u, 9.6 * u, 10.6 * u), outline=col, width=w)
@@ -170,6 +155,7 @@ class Tile(HoverCanvas):
     """아이콘 + 제목 + 단축키가 들어간 카드형 캡처 버튼."""
 
     def __init__(self, parent, icon_name, title, hint, command, w=170, h=92):
+        """icon_name: assets.ICONS_B64의 키 (region / monitor / window / monitors)."""
         super().__init__(parent, w, h, command)
         self.icon_name, self.title, self.hint = icon_name, title, hint
         self.draw()
@@ -179,7 +165,7 @@ class Tile(HoverCanvas):
         W, H, hv = px(self.w), px(self.h), self.hover
         round_rect(self, 1, 1, W - 1, H - 1, px(14),
                    fill=T["tint"] if hv else T["card"], outline=T["accent"] if hv else T["line"])
-        self.create_image(W / 2, px(28), image=icon(self.icon_name, T["accent_text"] if hv else T["text"], 22))
+        self.create_image(W / 2, px(28), image=ui_icon(self.icon_name, 26))
         self.create_text(W / 2, px(55), text=self.title, font=(FONT, 10, "bold"), fill=T["text"])
         self.create_text(W / 2, px(73), text=self.hint, font=(FONT, 8), fill=T["accent_text"] if hv else T["sub"])
 
@@ -218,7 +204,8 @@ class Btn(HoverCanvas):
 
 
 class RoundBtn(HoverCanvas):
-    """헤더의 작은 원형 버튼. 하위 클래스가 draw_mark(중심, 색)로 가운데 표시를 그린다."""
+    """헤더의 작은 이미지 버튼. 하위 클래스가 기본/호버 아이콘 이름(ICON, ICON_H)을 정한다."""
+    ICON = ICON_H = None
 
     def __init__(self, parent, command):
         super().__init__(parent, 28, 28, command)
@@ -226,27 +213,18 @@ class RoundBtn(HoverCanvas):
 
     def draw(self):
         self.delete("all")
-        s, hv = px(self.w), self.hover
-        self.create_oval(2, 2, s - 2, s - 2, fill=T["tint"] if hv else T["card"],
-                         outline=T["accent"] if hv else T["line"], width=2)
-        self.draw_mark(s / 2, T["accent_text"] if hv else T["text"])
-
-    def draw_mark(self, c, color):
-        raise NotImplementedError
+        s = px(self.w)
+        self.create_image(s / 2, s / 2, image=ui_icon(self.ICON_H if self.hover else self.ICON, 28))
 
 
 class InfoBtn(RoundBtn):
     """ⓘ (제작 정보) 버튼."""
-
-    def draw_mark(self, c, color):
-        self.create_text(c, c, text="i", font=("Georgia", 12, "italic bold"), fill=color)
+    ICON, ICON_H = "info", "info_h"
 
 
 class SettingsBtn(RoundBtn):
     """톱니 (설정) 버튼."""
-
-    def draw_mark(self, c, color):
-        self.create_image(c, c, image=icon("gear", color, 16))
+    ICON, ICON_H = "settings", "settings_h"
 
 
 class Stepper(tk.Frame):
